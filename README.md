@@ -1,58 +1,28 @@
-# Telegram starter bot
+# StarMaker Room Assistant Bot
 
-[![Deploy to FadeHost](https://fadehost.com/deploy-button.svg)](https://laplace.fadehost.com/register?intent=bot&repo=https://github.com/FadeHost/telegram-starter-bot)
+यह Python + aiogram 3 + SQLite पर आधारित Telegram बॉट है। यह केवल यूज़र द्वारा जोड़ी गई Room ID, शीर्षक और नोट्स को व्यवस्थित करता है।
 
-A small Telegram bot to deploy in one click and then make your own: `/start`,
-`/help`, `/ping`, `/id`, an inline button and an echo. Node.js and
-[grammY](https://grammy.dev). Runs in polling mode by default, so it needs no
-web address; switch to webhook mode when you have one.
+## सीमाएँ
+- यह StarMaker का आधिकारिक API client नहीं है।
+- यह locked/private rooms में प्रवेश नहीं करता और न ही access control bypass करता है।
+- `/status` केवल इस बॉट के SQLite रिकॉर्ड की मौजूदगी बताता है; यह live room status नहीं है।
+- StarMaker से जुड़ी वास्तविक जानकारी केवल आधिकारिक/अनुमत API उपलब्ध होने पर ही जोड़ी जा सकती है।
 
-## Run it on FadeHost
+## Setup
+1. Python 3.11+ और FFmpeg की आवश्यकता इस संस्करण को नहीं है।
+2. `pip install -r requirements.txt`
+3. `.env.example` की कॉपी `.env` नाम से बनाएँ।
+4. BotFather से token लेकर `BOT_TOKEN` में डालें।
+5. अपना Telegram numeric user ID `ADMIN_IDS` में डालें।
+6. `python main.py` चलाएँ।
 
-1. In Telegram, talk to [@BotFather](https://t.me/BotFather), send `/newbot`,
-   and copy the token.
-2. In the FadeHost panel, Apps, Host something, choose Telegram bot and this
-   template, paste the token, deploy.
-3. Send `/start` to your bot.
+## Commands
+User: `/start`, `/help`, `/room ROOM_ID`, `/addroom ROOM_ID | TITLE | NOTE`,
+`/status ROOM_ID`, `/addfavorite ROOM_ID`, `/removefavorite ROOM_ID`,
+`/favorites`, `/profile`, `/vip`
 
-The free tier (256 MB) runs it comfortably. Paid tiers add an always-on web
-address, which webhook mode can use.
+Admin: `/admin`, `/stats`, `/ban USER_ID`, `/unban USER_ID`,
+`/addvip USER_ID`, `/removevip USER_ID`, `/broadcast MESSAGE`
 
-## Run it anywhere else
-
-```bash
-npm install
-TELEGRAM_BOT_TOKEN=123456789:AAF... npm start
-```
-
-## Webhook mode
-
-Telegram pushes updates to your app instead of the app asking. Set:
-
-| Variable | Value |
-| --- | --- |
-| `TELEGRAM_MODE` | `webhook` |
-| `WEBHOOK_URL` | the app's public https address, e.g. `https://my-bot.fadehost.app` |
-| `WEBHOOK_SECRET` | any random string (recommended); Telegram sends it with every update and the bot refuses updates without it |
-| `PORT` | the port to listen on (set for you on FadeHost) |
-
-Telegram only delivers webhooks to ports 443, 80, 88 and 8443 over https with
-a valid certificate. A FadeHost web address on 443 meets that as it is.
-
-## Make it yours
-
-Everything the bot does is in `src/commands.js`. Add a command:
-
-```js
-bot.command("weather", (ctx) => ctx.reply("Sunny."))
-```
-
-Rules that keep bots healthy: answer callback queries (`ctx.answerCallbackQuery`)
-so buttons stop spinning, keep long work off the update handler, and never log
-the token.
-
-## Environment
-
-See `.env.example`.
-
-MIT licensed. Built and maintained by FadeHost.
+## Hosting
+Worker/background process के रूप में `python main.py` चलाएँ। Free hosting में sleep, runtime, storage और outbound network की सीमाएँ हो सकती हैं। SQLite फ़ाइल को persistent disk/volume पर रखें, अन्यथा redeploy पर data मिट सकता है।
